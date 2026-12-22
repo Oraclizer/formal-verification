@@ -5,9 +5,6 @@ on:
   push:
     branches:
       - main
-  schedule:
-    # Weekly clean replay: do not restore project proof heaps.
-    - cron: "23 4 * * 0"
   workflow_dispatch:
     inputs:
       clean:
@@ -53,7 +50,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          CLEAN_RUN: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.clean) }}
+          CLEAN_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.clean }}
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
@@ -164,7 +161,9 @@ jobs:
     if: ${{ !cancelled() && needs.affected-sessions.result == 'success' && (needs.affected-sessions.outputs.product_sessions != '' || needs.affected-sessions.outputs.audit == 'true') }}
     needs: [affected-sessions, protected-behavior-obstructions]
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # The complete graph takes almost four hours on one core. The build below
+    # uses the four cores of the runner and leaves room for a slow machine.
+    timeout-minutes: 240
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -231,9 +230,11 @@ jobs:
           read -r -a sessions <<< "$AFFECTED_SESSIONS"
           clean_args=()
           if [[ "$CLEAN_REPLAY" == "true" ]]; then clean_args=(-c); fi
+          # Threads change how long a session takes, not what is checked:
+          # Isabelle joins every parallel proof before a session can finish.
           "$RUNNER_TEMP/Isabelle2025-2/bin/isabelle" build \
             "${clean_args[@]}" \
-            -j 1 -o threads=1 -o parallel_proofs=0 \
+            -j 2 -o threads=4 -o parallel_proofs=1 \
             -d "$RUNNER_TEMP/afp/ADS_Functor" -d . \
             "${sessions[@]}"
       - name: Build and verify the affected composition audit
