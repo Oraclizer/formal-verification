@@ -117,11 +117,10 @@ complete graph as coherent release checkpoints. Restored Isabelle heaps are
 only accelerators: Isabelle still checks source, options, and parent-session
 currency before accepting a session.
 
-The Proofs workflow also runs a weekly clean replay that selects the complete
-graph without restoring repository proof heaps. Maintainers can run the same
-path with the `clean` option in a manual workflow dispatch. This keeps ordinary
-pull requests incremental while retaining a cache-independent whole-repository
-check for periodic validation and important releases.
+Maintainers can start a clean replay with the `clean` option of a manual
+workflow dispatch. It selects the complete graph without restoring repository
+proof heaps. This keeps ordinary pull requests incremental and gives important
+releases a check of the whole repository that does not depend on a cache.
 
 The selector and its proof-registration coverage checks can be tested locally:
 

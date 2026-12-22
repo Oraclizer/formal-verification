@@ -78,8 +78,9 @@ history remains available in Git and in `FORMAL_MODEL_MAPPING.md`.
   force the complete graph, documentation-only changes avoid native builds,
   and pushes to `main` still validate the full graph. Added selector/coverage
   tests, auxiliary composition-audit checking, source-aware Isabelle heap
-  reuse without weakening Isabelle's own currency checks, and a weekly or
-  manually requested cache-independent clean replay.
+  reuse without weakening Isabelle's own currency checks, and a manually
+  requested cache-independent clean replay. A complete build now uses the four
+  cores of the hosted runner and may take up to four hours.
 
 - Synchronized the architecture views with direct theory imports and all
   seven registered artifact sessions. Corrected stale foundation edges and
